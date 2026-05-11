@@ -1,0 +1,18 @@
+FROM nginx:1.29.8-alpine3.23
+
+# 1. 建立存放憑證的目錄
+RUN mkdir -p /etc/nginx/ssl
+
+# 2. 複製你剛剛手動產生的憑證進去
+COPY server.crt /etc/nginx/ssl/nginx.crt
+COPY server.key /etc/nginx/ssl/nginx.key
+
+# 3. 複製 Nginx 設定檔 (內含 SSL 路徑)
+RUN rm /etc/nginx/conf.d/default.conf
+COPY nginx.sit.conf /etc/nginx/conf.d/default.conf
+
+# 4. 複製 Vue 編譯好的檔案
+COPY ./dist /usr/share/nginx/html
+
+EXPOSE 9443
+CMD ["nginx", "-g", "daemon off;"]
